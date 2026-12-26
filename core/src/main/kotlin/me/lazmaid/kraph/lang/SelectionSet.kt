@@ -10,6 +10,9 @@ internal class SelectionSet(internal val fields: List<Field>) : GraphQLNode() {
         format: PrintFormat,
         previousLevel: Int
     ): String {
+        if (fields.isEmpty()) {
+            return "{}"
+        }
         val nl = getNewLineString(format)
         level = if (format == PrintFormat.PRETTY) previousLevel + 1 else 0
         val fieldStr = fields.joinToString(nl) { getIndentString(level) + it.print(format, level) }

@@ -5,14 +5,13 @@ import com.natpryce.hamkrest.equalTo
 import me.lazmaid.kraph.lang.*
 import me.lazmaid.kraph.lang.relay.InputArgument
 import me.lazmaid.kraph.lang.relay.Mutation
-import org.jetbrains.spek.api.Spek
-import org.jetbrains.spek.api.dsl.describe
-import org.jetbrains.spek.api.dsl.given
-import org.jetbrains.spek.api.dsl.it
+import org.junit.jupiter.api.Test
 
-class GraphQLPrintSpek : Spek({
+class GraphQLPrintSpek {
     data class Expectation(val normal: String, val pretty: String, val json: String)
-    describe("Argument") {
+
+    @Test
+    fun argumentPrintsCorrectly() {
         val tests = listOf(
             Triple(
                 mapOf("id" to 1),
@@ -76,22 +75,14 @@ class GraphQLPrintSpek : Spek({
                 )
             )
         )
-        for((args, title, expectation) in tests) {
+        for ((args, _, expectation) in tests) {
             val arguments = Argument(args)
-            given(title) {
-                it("should print correctly in NORMAL mode") {
-                    assertThat(arguments.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
-                }
-                it("should print correctly in PRETTY mode") {
-                    assertThat(arguments.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
-                }
-                it("should print correctly in JSON mode") {
-                    assertThat(arguments.print(PrintFormat.JSON, 0), equalTo(expectation.json))
-                }
-            }
+            assertPrints(arguments, expectation)
         }
     }
-    describe("SelectionSet") {
+
+    @Test
+    fun selectionSetPrintsCorrectly() {
         val tests = listOf(
             Triple(
                 listOf(Field("id"), Field("title")),
@@ -110,41 +101,35 @@ class GraphQLPrintSpek : Spek({
                     "{\n  id\n  title\n  assignee {\n    name\n    email\n  }\n}",
                     "{ id title assignee { name email } }"
                 )
+            ),
+            Triple(
+                emptyList(),
+                "empty selection set",
+                Expectation("{}", "{}", "{}")
             )
-            // TODO: add tests for fragment syntax once fragments use GraphQL fragments
         )
-        for((args, title, expectation) in tests) {
-            val selectionSet = SelectionSet(args)
-            given(title) {
-                it("should print correctly in NORMAL mode") {
-                    assertThat(selectionSet.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
-                }
-                it("should print correctly in PRETTY mode") {
-                    assertThat(selectionSet.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
-                }
-                it("should print correctly in JSON mode") {
-                    assertThat(selectionSet.print(PrintFormat.JSON, 0), equalTo(expectation.json))
-                }
-            }
+        for ((fields, _, expectation) in tests) {
+            assertPrints(SelectionSet(fields), expectation)
         }
     }
-    describe("Mutation") {
-        given("name RegisterUser with email and password and type of registrarion as argument and payload contains id and token") {
-            val argNode = InputArgument(mapOf("email" to "abcd@efgh.com", "password" to "abcd1234", "type" to Type.EMAIL))
-            val setNode = SelectionSet(listOf(Field("id"), Field("token")))
-            val node = Mutation("RegisterUser", arguments = argNode, selectionSet = setNode)
-            it("should print correctly in NORMAL mode") {
-                assertThat(node.print(PrintFormat.NORMAL, 0), equalTo("RegisterUser (input: { email: \"abcd@efgh.com\", password: \"abcd1234\", type: EMAIL }) { id token }"))
-            }
-            it("should print correctly in PRETTY mode") {
-                assertThat(node.print(PrintFormat.PRETTY, 0), equalTo("RegisterUser (input: { email: \"abcd@efgh.com\", password: \"abcd1234\", type: EMAIL }) {\n  id\n  token\n}"))
-            }
-            it("should print correctly in JSON mode") {
-                assertThat(node.print(PrintFormat.JSON, 0), equalTo("RegisterUser (input: { email: \\\"abcd@efgh.com\\\", password: \\\"abcd1234\\\", type: EMAIL }) { id token }"))
-            }
-        }
+
+    @Test
+    fun mutationPrintsCorrectly() {
+        val argNode = InputArgument(mapOf("email" to "abcd@efgh.com", "password" to "abcd1234", "type" to Type.EMAIL))
+        val setNode = SelectionSet(listOf(Field("id"), Field("token")))
+        val node = Mutation("RegisterUser", arguments = argNode, selectionSet = setNode)
+        assertPrints(
+            node,
+            Expectation(
+                "RegisterUser (input: { email: \"abcd@efgh.com\", password: \"abcd1234\", type: EMAIL }) { id token }",
+                "RegisterUser (input: { email: \"abcd@efgh.com\", password: \"abcd1234\", type: EMAIL }) {\n  id\n  token\n}",
+                "RegisterUser (input: { email: \\\"abcd@efgh.com\\\", password: \\\"abcd1234\\\", type: EMAIL }) { id token }"
+            )
+        )
     }
-    describe("Field") {
+
+    @Test
+    fun fieldPrintsCorrectly() {
         val tests = listOf(
             Triple(Field("id"), "name id", Expectation("id", "id", "id")),
             Triple(
@@ -175,21 +160,29 @@ class GraphQLPrintSpek : Spek({
                 )
             )
         )
-        for((field, title, expectation) in tests) {
-            given(title) {
-                it("should print correctly in NORMAL mode") {
-                    assertThat(field.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
-                }
-                it("should print correctly in PRETTY mode") {
-                    assertThat(field.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
-                }
-                it("should print correctly in JSON mode") {
-                    assertThat(field.print(PrintFormat.JSON, 0), equalTo(expectation.json))
-                }
-            }
+        for ((field, _, expectation) in tests) {
+            assertPrints(field, expectation)
         }
     }
-    val tests = listOf(
+
+    @Test
+    fun operationPrintsCorrectly() {
+        for ((operation, _, expectation) in operationCases()) {
+            assertPrints(operation, expectation)
+        }
+    }
+
+    @Test
+    fun documentPrintsJsonWrapper() {
+        for ((operation, _, expectation) in operationCases()) {
+            assertThat(
+                Document(operation, Variables()).print(PrintFormat.NORMAL, 0),
+                equalTo("{\"query\": \"${expectation.json}\", \"variables\": null, \"operationName\": ${operation.name?.let { "\"$it\"" } ?: "null"}}")
+            )
+        }
+    }
+
+    private fun operationCases() = listOf(
         Triple(
             Operation(OperationType.QUERY, SelectionSet(listOf(Field("id")))),
             "type query and a field named id",
@@ -224,36 +217,16 @@ class GraphQLPrintSpek : Spek({
                 "query getTask (id: 1234, type: EMAIL) { title }",
                 "query getTask (id: 1234, type: EMAIL) {\n  title\n}",
                 "query getTask (id: 1234, type: EMAIL) { title }"
-
             )
         )
     )
-    describe("Operation") {
-        for((operation, title, expectation) in tests) {
-            given(title) {
-                it("should print correctly in NORMAL mode") {
-                    assertThat(operation.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
-                }
-                it("should print correctly in PRETTY mode") {
-                    assertThat(operation.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
-                }
-                it("should print correctly in JSON mode") {
-                    assertThat(operation.print(PrintFormat.JSON, 0), equalTo(expectation.json))
-                }
-            }
-        }
+
+    private fun assertPrints(node: GraphQLNode, expectation: Expectation) {
+        assertThat(node.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
+        assertThat(node.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
+        assertThat(node.print(PrintFormat.JSON, 0), equalTo(expectation.json))
     }
-    describe("Document") {
-        for((operation, title, expectation) in tests) {
-            given(title) {
-                it("should print always JSON format in the JSON wrapper") {
-                    assertThat(Document(operation, Variables()).print(PrintFormat.NORMAL, 0),
-                            equalTo("{\"query\": \"${expectation.json}\", \"variables\": null, \"operationName\": ${operation.name?.let {"\"$it\""} ?: "null"}}"))
-                }
-            }
-        }
-    }
-}) {
+
     private enum class Type {
         EMAIL
     }

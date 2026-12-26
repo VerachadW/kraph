@@ -9,8 +9,9 @@ internal class Document(internal val operation: Operation, internal val variable
         format: PrintFormat,
         previousLevel: Int
     ): String {
-        val operationNamePart = operation.name?.let{ "\"$it\"" }
+        val operationNamePart = operation.name?.let { "\"${escapeJson(it)}\"" }
         val variablesPart = variables.takeUnless { it.isEmpty() }?.run { print(PrintFormat.JSON, previousLevel) }
-        return "{\"query\": \"${operation.print(PrintFormat.JSON, previousLevel)}\", \"variables\": $variablesPart, \"operationName\": $operationNamePart}"
+        val queryPart = escapeJson(operation.print(PrintFormat.NORMAL, previousLevel))
+        return "{\"query\": \"$queryPart\", \"variables\": $variablesPart, \"operationName\": $operationNamePart}"
     }
 }

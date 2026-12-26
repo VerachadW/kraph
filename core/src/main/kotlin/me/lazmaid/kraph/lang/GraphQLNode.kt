@@ -42,12 +42,42 @@ internal abstract class GraphQLNode {
             }
 }
 
-internal fun String.wrappedWithQuotes(shouldBeEscaped: Boolean) =
-        if (shouldBeEscaped) {
-            "\"$this\""
-        } else {
-            "\\\"$this\\\""
+internal fun escapeGraphQLString(value: String): String = buildString {
+    for (ch in value) {
+        when (ch) {
+            '\\' -> append("\\\\")
+            '"' -> append("\\\"")
+            '\b' -> append("\\b")
+            '\u000C' -> append("\\f")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '\t' -> append("\\t")
+            else -> {
+                val code = ch.code
+                if (code < 0x20 || code in 0x7F..0x9F) {
+                    append("\\u%04X".format(code))
+                } else {
+                    append(ch)
+                }
+            }
         }
+    }
+}
+
+internal fun escapeJson(value: String): String = buildString {
+    for (ch in value) {
+        when (ch) {
+            '\\' -> append("\\\\")
+            '"' -> append("\\\"")
+            '\b' -> append("\\b")
+            '\u000C' -> append("\\f")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '\t' -> append("\\t")
+            else -> if (ch.code < 0x20) append("\\u%04x".format(ch.code)) else append(ch)
+        }
+    }
+}
 
 internal enum class PrintFormat {
     NORMAL,
