@@ -1,4 +1,10 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
 rootProject.name = 'kraph'
 include 'core'
 include 'sample'
-

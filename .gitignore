@@ -2,8 +2,10 @@
 
 .idea/
 .gradle
+.gradle-dist
 **/out
 
 build
 out
 gradle.properties
+docs/notes/

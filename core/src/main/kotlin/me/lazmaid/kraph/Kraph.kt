@@ -34,11 +34,7 @@ class Kraph(f: Kraph.() -> Unit) {
 
     private fun createSelectionSet(name: String, f: FieldBlock): SelectionSet {
         val builder = FieldBuilder().apply(f)
-        val set = SelectionSet(builder.fields)
-        if (set.fields.isEmpty()) {
-            throw NoFieldsInSelectionSetException("No field elements inside \"$name\" block")
-        }
-        return set
+        return SelectionSet(builder.fields)
     }
 
     fun toGraphQueryString() = document.operation.print(PrintFormat.PRETTY, 0)

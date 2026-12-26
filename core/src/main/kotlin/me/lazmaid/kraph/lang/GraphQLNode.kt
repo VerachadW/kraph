@@ -42,12 +42,26 @@ internal abstract class GraphQLNode {
             }
 }
 
-internal fun String.wrappedWithQuotes(shouldBeEscaped: Boolean) =
-        if (shouldBeEscaped) {
-            "\"$this\""
-        } else {
-            "\\\"$this\\\""
+internal fun String.jsonEscaped(): String = buildString {
+    this@jsonEscaped.forEach { ch ->
+        when (ch) {
+            '\\' -> append("\\\\")
+            '"' -> append("\\\"")
+            '\b' -> append("\\b")
+            '\u000C' -> append("\\f")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '\t' -> append("\\t")
+            else -> {
+                if (ch.code < 0x20) {
+                    append("\\u%04x".format(ch.code))
+                } else {
+                    append(ch)
+                }
+            }
         }
+    }
+}
 
 internal enum class PrintFormat {
     NORMAL,

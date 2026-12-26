@@ -4,29 +4,21 @@ import com.natpryce.hamkrest.assertion.assertThat
 import com.natpryce.hamkrest.equalTo
 import me.lazmaid.kraph.lang.Argument
 import me.lazmaid.kraph.lang.Field
-import me.lazmaid.kraph.lang.SelectionSet
 import me.lazmaid.kraph.lang.PrintFormat
+import me.lazmaid.kraph.lang.SelectionSet
 import me.lazmaid.kraph.lang.relay.CursorConnection
 import me.lazmaid.kraph.lang.relay.Edges
 import me.lazmaid.kraph.lang.relay.InputArgument
 import me.lazmaid.kraph.lang.relay.PageInfo
-import org.jetbrains.spek.api.Spek
-import org.jetbrains.spek.api.dsl.describe
-import org.jetbrains.spek.api.dsl.given
-import org.jetbrains.spek.api.dsl.it
+import org.junit.jupiter.api.Test
 
-/**
- * Created by VerachadW on 10/3/2016 AD.
- */
-class RelayPrintSpek : Spek({
+class RelayPrintTest {
     data class Expectation(val normal: String, val pretty: String, val json: String)
-    describe("Relay InputArgument") {
+
+    @Test
+    fun inputArgumentPrintsInAllFormats() {
         val tests = listOf(
-            Triple(
-                mapOf("id" to 1),
-                "one number argument",
-                Expectation("(input: { id: 1 })", "(input: { id: 1 })", "(input: { id: 1 })")
-            ),
+            Triple(mapOf("id" to 1), "one number argument", Expectation("(input: { id: 1 })", "(input: { id: 1 })", "(input: { id: 1 })")),
             Triple(
                 mapOf("name" to "John Doe"),
                 "name string argument",
@@ -37,22 +29,16 @@ class RelayPrintSpek : Spek({
                 )
             )
         )
-        for((args, title, expectation) in tests) {
+        for ((args, _, expectation) in tests) {
             val arguments = InputArgument(args)
-            given(title) {
-                it("should print correctly in NORMAL mode") {
-                    assertThat(arguments.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
-                }
-                it("should print correctly in PRETTY mode") {
-                    assertThat(arguments.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
-                }
-                it("should print correctly in JSON mode") {
-                    assertThat(arguments.print(PrintFormat.JSON, 0), equalTo(expectation.json))
-                }
-            }
+            assertThat(arguments.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
+            assertThat(arguments.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
+            assertThat(arguments.print(PrintFormat.JSON, 0), equalTo(expectation.json))
         }
     }
-    describe("Relay Edges") {
+
+    @Test
+    fun edgesPrintInAllFormats() {
         val tests = listOf(
             Triple(
                 Edges(SelectionSet(listOf(Field("title"))), additionalField = listOf(Field("id"))),
@@ -73,35 +59,23 @@ class RelayPrintSpek : Spek({
                 )
             )
         )
-        for((edge, title, expectation) in tests) {
-            given(title) {
-                it("should print correctly in NORMAL mode") {
-                    assertThat(edge.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
-                }
-                it("should print correctly in PRETTY mode") {
-                    assertThat(edge.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
-                }
-                it("should print correctly in JSON mode") {
-                    assertThat(edge.print(PrintFormat.JSON, 0), equalTo(expectation.json))
-                }
-            }
+        for ((edge, _, expectation) in tests) {
+            assertThat(edge.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
+            assertThat(edge.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
+            assertThat(edge.print(PrintFormat.JSON, 0), equalTo(expectation.json))
         }
     }
-    describe("Relay PageInfo") {
-        given("default pageInfo with hasNextPage and hasPreviousPage") {
-            val node = PageInfo(SelectionSet(listOf(Field("hasNextPage"),Field("hasPreviousPage"))))
-            it("should print correctly in NORMAL mode") {
-                assertThat(node.print(PrintFormat.NORMAL, 0), equalTo("pageInfo { hasNextPage hasPreviousPage }"))
-            }
-            it("should print correctly in PRETTY mode") {
-                assertThat(node.print(PrintFormat.PRETTY, 0), equalTo("pageInfo {\n  hasNextPage\n  hasPreviousPage\n}"))
-            }
-            it("should print correctly in JSON mode") {
-                assertThat(node.print(PrintFormat.JSON, 0), equalTo("pageInfo { hasNextPage hasPreviousPage }"))
-            }
-        }
+
+    @Test
+    fun pageInfoPrintsInAllFormats() {
+        val node = PageInfo(SelectionSet(listOf(Field("hasNextPage"), Field("hasPreviousPage"))))
+        assertThat(node.print(PrintFormat.NORMAL, 0), equalTo("pageInfo { hasNextPage hasPreviousPage }"))
+        assertThat(node.print(PrintFormat.PRETTY, 0), equalTo("pageInfo {\n  hasNextPage\n  hasPreviousPage\n}"))
+        assertThat(node.print(PrintFormat.JSON, 0), equalTo("pageInfo { hasNextPage hasPreviousPage }"))
     }
-    describe("Relay Cursor Connection") {
+
+    @Test
+    fun cursorConnectionPrintsInAllFormats() {
         val tests = listOf(
             Triple(
                 CursorConnection(
@@ -156,16 +130,20 @@ class RelayPrintSpek : Spek({
                 )
             ),
             Triple(
-                 CursorConnection(
-                     "notes",
-                     Argument(mapOf("first" to 10)),
-                     SelectionSet(
-                         listOf(
-                             Edges(SelectionSet(listOf(Field("title")))),
-                             PageInfo(SelectionSet(listOf(
-                                 Field("hasNextPage"),
-                                 Field("hasPreviousPage")
-                             )))
+                CursorConnection(
+                    "notes",
+                    Argument(mapOf("first" to 10)),
+                    SelectionSet(
+                        listOf(
+                            Edges(SelectionSet(listOf(Field("title")))),
+                            PageInfo(
+                                SelectionSet(
+                                    listOf(
+                                        Field("hasNextPage"),
+                                        Field("hasPreviousPage")
+                                    )
+                                )
+                            )
                         )
                     )
                 ),
@@ -177,18 +155,10 @@ class RelayPrintSpek : Spek({
                 )
             )
         )
-        for((cursor, title, expectation) in tests) {
-            given(title) {
-                it("should print correctly in NORMAL mode") {
-                    assertThat(cursor.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
-                }
-                it("should print correctly in PRETTY mode") {
-                    assertThat(cursor.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
-                }
-                it("should print correctly in JSON mode") {
-                    assertThat(cursor.print(PrintFormat.JSON, 0), equalTo(expectation.json))
-                }
-            }
+        for ((cursor, _, expectation) in tests) {
+            assertThat(cursor.print(PrintFormat.NORMAL, 0), equalTo(expectation.normal))
+            assertThat(cursor.print(PrintFormat.PRETTY, 0), equalTo(expectation.pretty))
+            assertThat(cursor.print(PrintFormat.JSON, 0), equalTo(expectation.json))
         }
     }
-})
+}
