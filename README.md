@@ -47,11 +47,11 @@ As you can see, we can achieve our goal with just a few tweaks from the original
 Adding Kraph to `build.gradle`
 ```gradle
 repositories {
-    jcenter()
+    mavenCentral()
 }
 
 dependencies {
-    compile "me.lazmaid.kraph:kraph:x.y.z"
+    implementation "me.lazmaid.kraph:kraph:x.y.z"
 }
 ```
 

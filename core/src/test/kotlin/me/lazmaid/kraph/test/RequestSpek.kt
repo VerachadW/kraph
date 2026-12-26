@@ -48,4 +48,17 @@ class RequestSpek {
             equalTo("{\"query\": \"query { user (name: \\\"A \\\\\\\"quoted\\\\\\\" value\\\") { id } }\", \"variables\": null, \"operationName\": null}")
         )
     }
+
+    @Test
+    fun jsonEscapesOperationName() {
+        val named = Kraph {
+            query("op\"\n") {
+                field("id")
+            }
+        }
+        assertThat(
+            named.toRequestString(),
+            equalTo("{\"query\": \"query op\\\"\\n { id }\", \"variables\": null, \"operationName\": \"op\\\"\\n\"}")
+        )
+    }
 }

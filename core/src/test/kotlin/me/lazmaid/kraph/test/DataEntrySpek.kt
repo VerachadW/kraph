@@ -49,4 +49,11 @@ class DataEntrySpek {
         assertThat(node.print(PrintFormat.NORMAL), equalTo("\"a\\\"b\\\\c\\nd\\te\""))
         assertThat(node.print(PrintFormat.JSON), equalTo("\\\"a\\\\\\\"b\\\\\\\\c\\\\nd\\\\te\\\""))
     }
+
+    @Test
+    fun escapesRemainingControlCharacters() {
+        val node = DataEntry.StringData("\r\b\u000C\u0001\u007F\u0085")
+        assertThat(node.print(PrintFormat.NORMAL), equalTo("\"\\r\\b\\f\\u0001\\u007F\\u0085\""))
+        assertThat(node.print(PrintFormat.JSON), equalTo("\\\"\\\\r\\\\b\\\\f\\\\u0001\\\\u007F\\\\u0085\\\""))
+    }
 }

@@ -1,6 +1,6 @@
 language: java
 jdk:
-- oraclejdk11
+- openjdk17
 cache:
   directories:
   - "$HOME/.gradle"
@@ -13,11 +13,3 @@ script:
 
 after_success:
   - bash <(curl -s https://codecov.io/bash)
-
-deploy:
-- provider: script
-  skip_cleanup: true
-  script: "./gradlew build bintrayUpload -PdryRun=false"
-  on:
-    branch: master
-    tags: true
