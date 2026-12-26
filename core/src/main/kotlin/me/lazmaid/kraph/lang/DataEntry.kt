@@ -33,12 +33,10 @@ internal sealed class DataEntry {
     }
 
     class StringData(private val value: String) : DataEntry() {
-        override fun print(format: PrintFormat) =
-                if (format == PrintFormat.JSON) {
-                    "\\\"$value\\\""
-                } else {
-                    "\"$value\""
-                }
+        override fun print(format: PrintFormat): String {
+            val graphql = "\"${escapeGraphQLString(value)}\""
+            return if (format == PrintFormat.JSON) jsonEscape(graphql) else graphql
+        }
     }
 
     class ArrayData(private val values: List<DataEntry>) : DataEntry() {

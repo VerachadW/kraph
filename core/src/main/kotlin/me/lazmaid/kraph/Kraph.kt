@@ -23,22 +23,18 @@ class Kraph(f: Kraph.() -> Unit) {
     }
 
     fun query(name: String? = null, builder: FieldBlock) {
-        val set = createSelectionSet("query", builder)
+        val set = createSelectionSet(builder)
         document = Document(Operation(OperationType.QUERY, selectionSet = set, name = name, arguments = variables.asArgument()), variables)
     }
 
     fun mutation(name: String? = null, builder: FieldBlock) {
-        val set = createSelectionSet("mutation", builder)
+        val set = createSelectionSet(builder)
         document = Document(Operation(OperationType.MUTATION, selectionSet = set, name = name, arguments = variables.asArgument()), variables)
     }
 
-    private fun createSelectionSet(name: String, f: FieldBlock): SelectionSet {
+    private fun createSelectionSet(f: FieldBlock): SelectionSet {
         val builder = FieldBuilder().apply(f)
-        val set = SelectionSet(builder.fields)
-        if (set.fields.isEmpty()) {
-            throw NoFieldsInSelectionSetException("No field elements inside \"$name\" block")
-        }
-        return set
+        return SelectionSet(builder.fields)
     }
 
     fun toGraphQueryString() = document.operation.print(PrintFormat.PRETTY, 0)
@@ -88,13 +84,13 @@ class Kraph(f: Kraph.() -> Unit) {
         }
 
         fun func(name: String, alias: String? = null, args: Map<String, Any>, builder: FieldBlock) {
-            fields += Mutation(name, alias, InputArgument(args), createSelectionSet(name, builder))
+            fields += Mutation(name, alias, InputArgument(args), createSelectionSet(builder))
         }
 
         protected fun addField(name: String, alias: String? = null, args: Map<String, Any>? = null, builder: FieldBlock? = null) {
             val argNode = args?.let(::Argument)
             val selectionSet = builder?.let {
-                createSelectionSet(name, builder)
+                createSelectionSet(builder)
             }
             fields += Field(name, alias, arguments = argNode, selectionSet = selectionSet)
         }
@@ -109,7 +105,7 @@ class Kraph(f: Kraph.() -> Unit) {
         }
 
         fun pageInfo(f: FieldBuilder.() -> Unit) {
-            val pageSelection = createSelectionSet("pageInfo", f)
+            val pageSelection = createSelectionSet(f)
             if (!pageSelection.fields.map { it.name }.any { it in arrayOf("hasNextPage", "hasPreviousPage") }) {
                 throw NoFieldsInSelectionSetException("Selection Set must contain hasNextPage and/or hasPreviousPage field")
             }
@@ -120,7 +116,7 @@ class Kraph(f: Kraph.() -> Unit) {
     inner class NodeBuilder: FieldBuilder() {
         internal lateinit var selectionSet: SelectionSet
         fun node(builder: FieldBuilder.() -> Unit) {
-            selectionSet = createSelectionSet("node", builder)
+            selectionSet = createSelectionSet(builder)
         }
     }
 
