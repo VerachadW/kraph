@@ -47,6 +47,16 @@ class BuilderSpek {
     }
 
     @Test
+    fun omitsEmptyArgumentLists() {
+        val query = Kraph {
+            query {
+                field("id", args = mapOf())
+            }
+        }
+        assertThat(query.requestQueryString(), equalTo("query { id }"))
+    }
+
+    @Test
     fun printsAliases() {
         val query = Kraph {
             query("getAllNotes") {

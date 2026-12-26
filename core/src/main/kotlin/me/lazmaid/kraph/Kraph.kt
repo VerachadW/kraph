@@ -88,7 +88,7 @@ class Kraph(f: Kraph.() -> Unit) {
         }
 
         protected fun addField(name: String, alias: String? = null, args: Map<String, Any>? = null, builder: FieldBlock? = null) {
-            val argNode = args?.let(::Argument)
+            val argNode = args?.takeIf { it.isNotEmpty() }?.let(::Argument)
             val selectionSet = builder?.let {
                 createSelectionSet(builder)
             }

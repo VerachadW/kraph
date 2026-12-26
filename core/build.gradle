@@ -6,6 +6,10 @@ plugins {
 group = 'me.lazmaid.kraph'
 version = '0.6.1'
 
+base {
+    archivesName = 'kraph'
+}
+
 repositories {
     mavenCentral()
 }
@@ -16,13 +20,27 @@ kotlin {
     }
 }
 
-tasks.named('compileJava') {
-    enabled = false
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 tasks.named('compileTestKotlin') {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+tasks.named('compileTestJava') {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+['testCompileClasspath', 'testRuntimeClasspath'].each { name ->
+    configurations.named(name) {
+        attributes {
+            attribute(org.gradle.api.attributes.java.TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 17)
+        }
     }
 }
 
